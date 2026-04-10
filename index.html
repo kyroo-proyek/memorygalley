@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌸 Memory Gallery · Surat Pink</title>
+  <!-- Supabase SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600&family=Caveat:wght@500&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Quicksand', sans-serif;
+      min-height: 100vh;
+      background: radial-gradient(circle at 30% 20%, #ffe7f0, #e0f7e7);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    /* --- HALAMAN LOGIN --- */
+    #loginPage {
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .envelope-card {
+      background: rgba(255, 245, 240, 0.75);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 48px 48px 32px 32px;
+      padding: 36px 28px 40px;
+      box-shadow: 0 20px 40px rgba(210, 140, 170, 0.25), 0 8px 16px rgba(160, 200, 150, 0.2);
+      border: 2px solid #ffe0f0;
+    }
+
+    .envelope-icon {
+      width: 140px;
+      height: 100px;
+      margin: 0 auto 28px;
+      position: relative;
+    }
+
+    .envelope-body {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 80px;
+      background: #fdd0e2;
+      border-radius: 12px 12px 18px 18px;
+      box-shadow: inset 0 -4px 0 #e7b2c5, 0 8px 0 #d9a6b9;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 70px solid transparent;
+      border-right: 70px solid transparent;
+      border-bottom: 55px solid #ffd9e8;
+      filter: drop-shadow(0 4px 4px rgba(0,0,0,0.05));
+    }
+
+    .envelope-flap-front {
+      position: absolute;
+      top: 18px;
+      left: 16px;
+      width: 108px;
+      height: 60px;
+      background: #ffe5f0;
+      border-radius: 0 0 18px 18px;
+      clip-path: polygon(0% 0%, 100% 0%, 85% 100%, 15% 100%);
+      box-shadow: inset 0 2px 6px #fecfdf;
+    }
+
+    .envelope-stamp {
+      position: absolute;
+      right: 14px;
+      top: 10px;
+      width: 30px;
+      height: 32px;
+      background: #c1e6cf;
+      border-radius: 4px;
+      border: 2px dashed #9fc8ae;
+      z-index: 3;
+    }
+
+    .login-title {
+      text-align: center;
+      font-weight: 600;
+      font-size: 26px;
+      letter-spacing: 1px;
+      color: #6b4e5e;
+      margin-bottom: 28px;
+      font-family: 'Caveat', cursive;
+    }
+
+    .password-wrapper {
+      background: white;
+      border-radius: 60px;
+      padding: 6px 6px 6px 24px;
+      display: flex;
+      align-items: center;
+      box-shadow: 0 8px 0 #cfb0c2, 0 4px 12px rgba(170,130,150,0.1);
+      border: 1px solid #ffe2ed;
+    }
+
+    .password-wrapper input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 18px;
+      padding: 14px 0;
+      background: transparent;
+      font-family: 'Quicksand', sans-serif;
+      color: #3d2e36;
+    }
+
+    .password-wrapper input::placeholder {
+      color: #c6aebb;
+      font-style: italic;
+    }
+
+    .btn-masuk {
+      background: #cfe9db;
+      border: none;
+      border-radius: 60px;
+      padding: 12px 28px;
+      font-weight: 600;
+      font-size: 18px;
+      color: #445a4e;
+      box-shadow: 0 5px 0 #aac0b2, 0 2px 8px rgba(0,0,0,0.05);
+      cursor: pointer;
+      transition: all 0.1s;
+      border: 1px solid #b5ddc6;
+    }
+
+    .btn-masuk:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #9bb2a4;
+    }
+
+    .hint-text {
+      margin-top: 20px;
+      text-align: center;
+      color: #9e7e8e;
+      font-size: 14px;
+    }
+
+    /* --- MEMORY GALLERY (MAIN APP) --- */
+    #mainApp {
+      display: none;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .gallery-nav {
+      display: flex;
+      justify-content: center;
+      gap: 28px;
+      background: rgba(255, 240, 245, 0.6);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      padding: 14px 28px;
+      border-radius: 60px;
+      margin-bottom: 32px;
+      box-shadow: 0 12px 24px rgba(200, 160, 170, 0.2);
+      border: 1px solid #ffeef4;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: none;
+      border: none;
+      font-size: 18px;
+      font-weight: 600;
+      color: #5b4852;
+      padding: 8px 20px;
+      border-radius: 40px;
+      cursor: pointer;
+      transition: 0.2s;
+      font-family: 'Quicksand', sans-serif;
+    }
+
+    .nav-item.active {
+      background: #ffe2ef;
+      box-shadow: inset 0 2px 6px #fecfdf, 0 4px 8px #e2cfda;
+      color: #3f2f38;
+    }
+
+    .nav-icon {
+      width: 32px;
+      height: 32px;
+      margin-bottom: 4px;
+    }
+
+    .home-svg {
+      fill: none;
+      stroke: #7a5e6b;
+      stroke-width: 2.2;
+    }
+
+    .page-content {
+      background: rgba(255, 250, 245, 0.45);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 48px;
+      padding: 32px 28px;
+      box-shadow: 0 20px 30px rgba(190, 150, 160, 0.15);
+      border: 1px solid #ffeef0;
+      min-height: 480px;
+    }
+
+    /* Buku Jurnal dengan animasi */
+    .journal-book {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 30px;
+    }
+
+    .book {
+      display: flex;
+      background: #fef7e9;
+      border-radius: 8px 18px 18px 8px;
+      box-shadow: 0 20px 0 #dbb8c2, 0 25px 30px -8px rgba(130, 90, 100, 0.3);
+      transform: perspective(1200px) rotateY(-2deg);
+      animation: openBook 1.4s ease-out;
+      border: 1px solid #f0d2d9;
+      max-width: 700px;
+      width: 100%;
+    }
+
+    @keyframes openBook {
+      0% { transform: perspective(1200px) rotateY(-30deg) scale(0.9); opacity: 0.7; }
+      100% { transform: perspective(1200px) rotateY(-2deg) scale(1); opacity: 1; }
+    }
+
+    .page-left, .page-right {
+      padding: 28px 22px;
+      flex: 1;
+      background: #fff9f5;
+    }
+
+    .page-left {
+      border-right: 2px dashed #ebccd6;
+      border-radius: 8px 0 0 8px;
+    }
+
+    .page-right {
+      border-radius: 0 8px 8px 0;
+    }
+
+    .journal-text {
+      font-family: 'Caveat', cursive;
+      font-size: 24px;
+      color: #4d3a41;
+      line-height: 1.5;
+    }
+
+    .photo-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      justify-content: center;
+      margin-top: 16px;
+    }
+
+    .polaroid {
+      background: #fff3f8;
+      padding: 14px 14px 24px;
+      border-radius: 8px 8px 20px 20px;
+      box-shadow: 0 10px 0 #decbd2, 0 6px 12px rgba(0,0,0,0.05);
+      width: 180px;
+      transform: rotate(0.5deg);
+      transition: transform 0.2s;
+      border: 1px solid #fadbe7;
+    }
+
+    .polaroid:hover {
+      transform: rotate(-0.8deg) scale(1.01);
+    }
+
+    .polaroid-img {
+      width: 100%;
+      height: 140px;
+      background: #eecfda;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #755b66;
+      font-size: 36px;
+      font-weight: 500;
+    }
+
+    .polaroid-caption {
+      margin-top: 12px;
+      font-weight: 600;
+      color: #634e58;
+      text-align: center;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 24px;
+    }
+
+    .memory-card {
+      background: rgba(255, 240, 245, 0.7);
+      border-radius: 24px;
+      padding: 16px 16px 20px;
+      backdrop-filter: blur(4px);
+      border: 1px solid #ffe2ed;
+    }
+
+    .scrollable-notes {
+      max-height: 460px;
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+
+    .note-entry {
+      background: #fffaf2;
+      padding: 20px;
+      border-radius: 24px;
+      margin-bottom: 16px;
+      border-left: 12px solid #eacbd6;
+      font-family: 'Caveat', cursive;
+      font-size: 22px;
+    }
+
+    /* Popup Iklan */
+    .popup-ad {
+      position: fixed;
+      top: 30%;
+      left: 50%;
+      transform: translate(-50%, -30%);
+      background: #fff5fb;
+      padding: 28px;
+      border-radius: 48px;
+      box-shadow: 0 30px 40px #cfaabb;
+      z-index: 999;
+      border: 3px solid #fee1c7;
+      display: none;
+    }
+
+    .popup-ad button {
+      background: #e2cfdb;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 36px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 16px;
+    }
+
+    /* --- HALAMAN DEVELOPER (terpisah, tidak ada link di gallery) --- */
+    #devPage {
+      display: none;
+      width: 100%;
+      max-width: 900px;
+    }
+
+    .dev-container {
+      background: rgba(255, 245, 240, 0.7);
+      backdrop-filter: blur(12px);
+      border-radius: 40px;
+      padding: 32px;
+      border: 2px solid #ffe0f0;
+    }
+
+    .dev-section {
+      background: #ffffffc2;
+      border-radius: 24px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    .dev-section h3 {
+      color: #5b4852;
+      margin-bottom: 16px;
+      font-family: 'Caveat', cursive;
+      font-size: 24px;
+    }
+
+    .dev-input {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 30px;
+      border: 1px solid #f3cedc;
+      margin: 8px 0;
+      font-family: 'Quicksand', sans-serif;
+    }
+
+    .dev-btn {
+      background: #cfe9db;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 36px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #aac0b2;
+      margin-top: 8px;
+      font-family: 'Quicksand', sans-serif;
+    }
+
+    .dev-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #9bb2a4;
+    }
+
+    .back-to-gallery {
+      display: inline-block;
+      margin-top: 20px;
+      color: #7a5e6b;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<!-- POPUP IKLAN -->
+<div id="adPopup" class="popup-ad">
+  <div style="font-size: 22px; font-weight:600;">✨ Pesan Spesial ✨</div>
+  <p id="adTextDisplay" style="margin: 16px 0;">Kamu adalah kenangan terindah 🌷</p>
+  <button onclick="document.getElementById('adPopup').style.display='none'">Tutup</button>
+</div>
+
+<!-- HALAMAN LOGIN -->
+<div id="loginPage">
+  <div class="envelope-card">
+    <div class="envelope-icon">
+      <div class="envelope-body"></div>
+      <div class="envelope-flap"></div>
+      <div class="envelope-flap-front"></div>
+      <div class="envelope-stamp"></div>
+    </div>
+    <div class="login-title">surat rahasia</div>
+    <div class="password-wrapper">
+      <input type="password" id="passwordInput" placeholder="kata sandi" value="">
+      <button class="btn-masuk" id="loginBtn">masuk</button>
+    </div>
+    <div class="hint-text">🌸 hanya untuk dua hati 🌸</div>
+  </div>
+</div>
+
+<!-- MAIN APP (Memory Gallery) -->
+<div id="mainApp">
+  <div class="gallery-nav">
+    <button class="nav-item active" data-page="home">
+      <span class="nav-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" class="home-svg">
+          <path d="M3 10L12 4L21 10V20H15V14H9V20H3V10Z" stroke="#7a5e6b" fill="#fdeff4" stroke-width="2"/>
+        </svg>
+      </span>
+      <span>Beranda</span>
+    </button>
+    <button class="nav-item" data-page="photos">
+      <span class="nav-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7a5e6b" stroke-width="1.8">
+          <rect x="2" y="4" width="20" height="16" rx="2" stroke="#7a5e6b" fill="#ffeef4" />
+          <circle cx="8.5" cy="9.5" r="2.5" fill="#eec9d6" stroke="#7a5e6b" />
+          <path d="M21 15L16 10L5 20" stroke="#7a5e6b" />
+        </svg>
+      </span>
+      <span>Kenangan</span>
+    </button>
+    <button class="nav-item" data-page="notes">
+      <span class="nav-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7a5e6b">
+          <path d="M4 4H20V20H4V4Z" stroke="#7a5e6b" stroke-width="1.8" fill="#ffe7f0" />
+          <line x1="8" y1="8" x2="16" y2="8" stroke="#7a5e6b" stroke-width="2" />
+          <line x1="8" y1="12" x2="16" y2="12" stroke="#7a5e6b" stroke-width="2" />
+          <line x1="8" y1="16" x2="13" y2="16" stroke="#7a5e6b" stroke-width="2" />
+        </svg>
+      </span>
+      <span>Catatan</span>
+    </button>
+  </div>
+
+  <div class="page-content" id="pageContent"></div>
+</div>
+
+<!-- HALAMAN DEVELOPER (terpisah, diakses via /dev atau #dev) -->
+<div id="devPage">
+  <div class="dev-container">
+    <h2 style="font-family:Caveat; color:#5b4852; margin-bottom:24px;">⚙️ Developer Panel</h2>
+    
+    <div class="dev-section">
+      <h3>📝 Ubah Teks Jurnal (Beranda)</h3>
+      <textarea id="devJournalText" class="dev-input" rows="3"></textarea>
+      <button class="dev-btn" id="devSaveJournal">Simpan Teks Jurnal</button>
+    </div>
+
+    <div class="dev-section">
+      <h3>📢 Pop-up Iklan (muncul saat login/refresh)</h3>
+      <input type="text" id="devAdMessage" class="dev-input" placeholder="Pesan iklan...">
+      <button class="dev-btn" id="devSaveAd">Update Iklan</button>
+    </div>
+
+    <div class="dev-section">
+      <h3>➕ Tambah Foto Kenangan</h3>
+      <input type="text" id="devPhotoCaption" class="dev-input" placeholder="Caption foto">
+      <input type="date" id="devPhotoDate" class="dev-input" value="2026-04-10">
+      <button class="dev-btn" id="devAddPhoto">Tambah Foto</button>
+    </div>
+
+    <div class="dev-section">
+      <h3>✏️ Tambah Catatan</h3>
+      <textarea id="devNoteContent" class="dev-input" rows="2" placeholder="Tulis catatan..."></textarea>
+      <button class="dev-btn" id="devAddNote">Tambah Catatan</button>
+    </div>
+
+    <div class="dev-section">
+      <h3>🖼️ Upload Gambar Baru (Simulasi)</h3>
+      <input type="file" id="devImageUpload" accept="image/*" class="dev-input">
+      <p style="color:#7a5e6b; font-size:14px; margin-top:8px;">*Untuk demo, upload gambar disimpan sebagai base64 di localStorage</p>
+      <button class="dev-btn" id="devUploadImage">Upload & Tambah ke Galeri</button>
+    </div>
+
+    <p class="back-to-gallery" id="backToGalleryBtn">← Kembali ke Memory Gallery</p>
+    <p style="margin-top:16px; color:#9e7e8e; font-size:13px;">💾 Data disimpan di localStorage (simulasi Supabase)</p>
+  </div>
+</div>
+
+<script>
+  (function(){
+    // --- DATABASE SIMULASI (localStorage) ---
+    let localDB = {
+      texts: {
+        homeJournal: "Hari ini adalah lembaran baru. Setiap memori bersemi seperti bunga🌸",
+        homeCaptions: ["senja pertama", "tawa renyah", "peluk hangat"],
+        adMessage: "Selamat datang kembali! Ada kejutan kecil untukmu 💌"
+      },
+      photos: [
+        { id: 1, url: '🌸', caption: 'Kebun teh 17/08', date: '2024-08-17', isBase64: false },
+        { id: 2, url: '🌿', caption: 'Hijau dan teduh', date: '2024-08-20', isBase64: false }
+      ],
+      notes: [
+        { id: 1, content: 'Terima kasih sudah menjadi bagian cerita.' },
+        { id: 2, content: 'Besok kita ulangi lagi ya.' }
+      ]
+    };
+
+    if(localStorage.getItem('memory_gallery_db')) {
+      try { 
+        const saved = JSON.parse(localStorage.getItem('memory_gallery_db'));
+        localDB = saved;
+      } catch(e) {}
+    }
+
+    function saveDB() { 
+      localStorage.setItem('memory_gallery_db', JSON.stringify(localDB)); 
+    }
+
+    // --- KONSTANTA ---
+    const SECRET_PASS = "170824";
+    const DEV_PASS = "admin123"; // password untuk akses halaman developer
+    
+    const loginPage = document.getElementById('loginPage');
+    const mainApp = document.getElementById('mainApp');
+    const devPage = document.getElementById('devPage');
+    const passwordInput = document.getElementById('passwordInput');
+    const loginBtn = document.getElementById('loginBtn');
+    const pageContent = document.getElementById('pageContent');
+    const adPopup = document.getElementById('adPopup');
+    const adTextDisplay = document.getElementById('adTextDisplay');
+
+    // --- FUNGSI ROUTING ---
+    function checkRoute() {
+      const hash = window.location.hash;
+      const logged = sessionStorage.getItem('memory_logged');
+      
+      // Cek apakah di halaman developer
+      if (hash === '#dev' || hash === '#developer') {
+        const devAccess = sessionStorage.getItem('dev_access');
+        if (devAccess === 'true') {
+          loginPage.style.display = 'none';
+          mainApp.style.display = 'none';
+          devPage.style.display = 'block';
+          loadDevData();
+        } else {
+          // Minta password developer
+          const devPass = prompt('🔐 Masukkan password developer:');
+          if (devPass === DEV_PASS) {
+            sessionStorage.setItem('dev_access', 'true');
+            loginPage.style.display = 'none';
+            mainApp.style.display = 'none';
+            devPage.style.display = 'block';
+            loadDevData();
+          } else {
+            alert('Password developer salah!');
+            window.location.hash = '';
+            if (logged === 'true') {
+              showGallery();
+            } else {
+              showLogin();
+            }
+          }
+        }
+        return;
+      }
+      
+      // Halaman normal (login/gallery)
+      devPage.style.display = 'none';
+      
+      if (logged === 'true') {
+        showGallery();
+        // Tampilkan popup iklan
+        const adMsg = localDB.texts.adMessage || 'Selamat datang kembali!';
+        adTextDisplay.innerText = adMsg;
+        adPopup.style.display = 'block';
+        setTimeout(() => { if(adPopup.style.display === 'block') adPopup.style.display = 'none'; }, 5000);
+      } else {
+        showLogin();
+      }
+    }
+
+    function showLogin() {
+      loginPage.style.display = 'block';
+      mainApp.style.display = 'none';
+    }
+
+    function showGallery() {
+      loginPage.style.display = 'none';
+      mainApp.style.display = 'block';
+      renderPage('home');
+    }
+
+    function loadDevData() {
+      document.getElementById('devJournalText').value = localDB.texts.homeJournal;
+      document.getElementById('devAdMessage').value = localDB.texts.adMessage;
+    }
+
+    // --- LOGIN HANDLER ---
+    loginBtn.addEventListener('click', ()=>{
+      if(passwordInput.value === SECRET_PASS) {
+        sessionStorage.setItem('memory_logged', 'true');
+        window.location.hash = '';
+        checkRoute();
+      } else {
+        alert('🌸 kata sandi salah, coba lagi yuk');
+      }
+    });
+
+    passwordInput.addEventListener('keypress', (e) => {
+      if(e.key === 'Enter') loginBtn.click();
+    });
+
+    // --- NAVIGASI GALLERY ---
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const page = btn.dataset.page;
+        renderPage(page);
+      });
+    });
+
+    // --- RENDER HALAMAN GALLERY ---
+    function renderPage(page) {
+      if(page === 'home') {
+        pageContent.innerHTML = `
+          <div class="journal-book">
+            <div class="book">
+              <div class="page-left"><div class="journal-text">${localDB.texts.homeJournal}</div></div>
+              <div class="page-right"><div class="journal-text">✨ setiap halaman adalah memori ✨</div></div>
+            </div>
+          </div>
+          <div class="photo-row" id="homePhotoRow"></div>
+        `;
+        const row = document.getElementById('homePhotoRow');
+        const captions = localDB.texts.homeCaptions;
+        for(let i=0; i<3; i++) {
+          const div = document.createElement('div'); 
+          div.className = 'polaroid';
+          div.innerHTML = `<div class="polaroid-img">📷</div><div class="polaroid-caption">${captions[i] || 'kenangan'}</div>`;
+          row.appendChild(div);
+        }
+      } else if (page === 'photos') {
+        let html = `<h2 style="margin-bottom:20px;font-family:Caveat;">📸 Galeri Kenangan</h2><div class="gallery-grid">`;
+        localDB.photos.forEach(p => {
+          const displayContent = p.isBase64 ? 
+            `<img src="${p.url}" style="width:100%; height:120px; object-fit:cover; border-radius:8px;">` : 
+            `<div style="font-size:48px;text-align:center;">🖼️</div>`;
+          html += `<div class="memory-card">${displayContent}<div style="font-weight:bold; margin-top:8px;">${p.caption}</div><div>${p.date}</div></div>`;
+        });
+        html += `</div>`;
+        pageContent.innerHTML = html;
+      } else if (page === 'notes') {
+        let notesHtml = `<h2 style="font-family:Caveat;">📓 coretan hati</h2><div class="scrollable-notes">`;
+        localDB.notes.forEach(n => { 
+          notesHtml += `<div class="note-entry">${n.content}</div>`; 
+        });
+        notesHtml += `</div>`;
+        pageContent.innerHTML = notesHtml;
+      }
+    }
+
+    // --- DEVELOPER PANEL FUNCTIONS ---
+    document.getElementById('devSaveJournal')?.addEventListener('click', ()=>{
+      const newText = document.getElementById('devJournalText').value;
+      localDB.texts.homeJournal = newText;
+      saveDB();
+      alert('✅ Teks jurnal berhasil disimpan!');
+    });
+
+    document.getElementById('devSaveAd')?.addEventListener('click', ()=>{
+      const newAd = document.getElementById('devAdMessage').value;
+      localDB.texts.adMessage = newAd;
+      saveDB();
+      alert('✅ Pesan iklan diperbarui!');
+    });
+
+    document.getElementById('devAddPhoto')?.addEventListener('click', ()=>{
+      const caption = document.getElementById('devPhotoCaption').value || 'foto baru';
+      const date = document.getElementById('devPhotoDate').value || new Date().toISOString().split('T')[0];
+      localDB.photos.push({ 
+        id: Date.now(), 
+        url: '🌸', 
+        caption: caption, 
+        date: date,
+        isBase64: false 
+      });
+      saveDB();
+      alert('✅ Foto berhasil ditambahkan!');
+      document.getElementById('devPhotoCaption').value = '';
+    });
+
+    document.getElementById('devAddNote')?.addEventListener('click', ()=>{
+      const note = document.getElementById('devNoteContent').value;
+      if(note) {
+        localDB.notes.push({ id: Date.now(), content: note });
+        saveDB();
+        alert('✅ Catatan berhasil ditambahkan!');
+        document.getElementById('devNoteContent').value = '';
+      }
+    });
+
+    document.getElementById('devUploadImage')?.addEventListener('click', ()=>{
+      const fileInput = document.getElementById('devImageUpload');
+      const file = fileInput.files[0];
+      if(file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const caption = prompt('Masukkan caption untuk gambar:', 'Gambar baru');
+          const date = new Date().toISOString().split('T')[0];
+          localDB.photos.push({
+            id: Date.now(),
+            url: e.target.result,
+            caption: caption || 'Gambar baru',
+            date: date,
+            isBase64: true
+          });
+          saveDB();
+          alert('✅ Gambar berhasil diupload!');
+          fileInput.value = '';
+        };
+        reader.readAsDataURL(file);
+      } else {
+        alert('Pilih file gambar terlebih dahulu!');
+      }
+    });
+
+    document.getElementById('backToGalleryBtn')?.addEventListener('click', ()=>{
+      window.location.hash = '';
+      checkRoute();
+    });
+
+    // Cara akses developer: tambahkan #dev di akhir URL
+    // Contoh: index.html#dev
+    
+    // Logout (untuk testing)
+    window.logout = function() {
+      sessionStorage.clear();
+      window.location.hash = '';
+      window.location.reload();
+    };
+
+    // Inisialisasi
+    checkRoute();
+    
+    // Listen for hash changes
+    window.addEventListener('hashchange', checkRoute);
+    
+    // Info cara akses developer di console
+    console.log('💡 Untuk akses halaman Developer: tambahkan #dev di URL');
+    console.log('   Password developer: admin123');
+    console.log('   Untuk logout: ketik logout() di console');
+  })();
+</script>
+
+</body>
+</html>
